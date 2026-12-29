@@ -1,0 +1,19 @@
+# Compiled Pawn output
+*.amx
+
+# Local server logs and runtime state
+server_log.txt
+*.log
+crashinfo.txt
+*.dmp
+
+# Local secrets and environment files
+.env
+.env.*
+!.env.example
+
+# Editor / operating-system files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
