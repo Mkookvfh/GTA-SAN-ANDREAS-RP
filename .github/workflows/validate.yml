@@ -1,0 +1,70 @@
+name: Validate open.mp Roleplay
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate config and compile Pawn gamemode
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate JSON configuration
+        run: python3 -m json.tool config.json > /dev/null
+
+      - name: Download official open.mp Linux package
+        shell: bash
+        run: |
+          mkdir -p omp-toolchain
+          curl --fail --location --retry 3 \
+            https://github.com/openmultiplayer/open.mp/releases/latest/download/open.mp-linux-x86.tar.gz \
+            --output open.mp-linux-x86.tar.gz
+          tar -xzf open.mp-linux-x86.tar.gz -C omp-toolchain
+
+      - name: Find Pawn compiler and open.mp include
+        id: toolchain
+        shell: bash
+        run: |
+          PAWNCC="$(find omp-toolchain -type f -name pawncc -print -quit)"
+          if [ -z "$PAWNCC" ]; then
+            echo "::error::pawncc was not found in the official open.mp package."
+            find omp-toolchain -maxdepth 5 -type f | head -100
+            exit 1
+          fi
+
+          OPENMP_INC="$(find omp-toolchain -type f -name open.mp.inc -print -quit)"
+          if [ -z "$OPENMP_INC" ]; then
+            echo "::error::open.mp.inc was not found in the downloaded package."
+            exit 1
+          fi
+
+          chmod +x "$PAWNCC"
+          echo "pawncc=$PAWNCC" >> "$GITHUB_OUTPUT"
+          echo "include_dir=$(dirname "$OPENMP_INC")" >> "$GITHUB_OUTPUT"
+
+      - name: Compile roleplay gamemode
+        shell: bash
+        run: |
+          "${{ steps.toolchain.outputs.pawncc }}" \
+            -i"${{ steps.toolchain.outputs.include_dir }}" \
+            gamemodes/ls_roleplay.pwn \
+            -o gamemodes/ls_roleplay.amx
+
+      - name: Verify compiled AMX
+        run: test -s gamemodes/ls_roleplay.amx
+
+      - name: Upload compiled gamemode
+        uses: actions/upload-artifact@v4
+        with:
+          name: ls-roleplay-phase-1
+          path: gamemodes/ls_roleplay.amx
+          if-no-files-found: error
