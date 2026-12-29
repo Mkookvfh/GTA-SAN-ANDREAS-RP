@@ -57,7 +57,7 @@ jobs:
           "${{ steps.toolchain.outputs.pawncc }}" \
             -i"${{ steps.toolchain.outputs.include_dir }}" \
             gamemodes/ls_roleplay.pwn \
-            -o gamemodes/ls_roleplay.amx
+            -ogamemodes/ls_roleplay.amx
 
       - name: Verify compiled AMX
         run: test -s gamemodes/ls_roleplay.amx
