@@ -47,13 +47,21 @@ jobs:
             exit 1
           fi
 
+          PAWN_LIB="$(find omp-toolchain -type f -name libpawnc.so -print -quit)"
+          if [ -z "$PAWN_LIB" ]; then
+            echo "::error::libpawnc.so was not found in the downloaded package."
+            exit 1
+          fi
+
           chmod +x "$PAWNCC"
           echo "pawncc=$PAWNCC" >> "$GITHUB_OUTPUT"
           echo "include_dir=$(dirname "$OPENMP_INC")" >> "$GITHUB_OUTPUT"
+          echo "library_dir=$(dirname "$PAWN_LIB")" >> "$GITHUB_OUTPUT"
 
       - name: Compile roleplay gamemode
         shell: bash
         run: |
+          export LD_LIBRARY_PATH="${{ steps.toolchain.outputs.library_dir }}:${LD_LIBRARY_PATH:-}"
           "${{ steps.toolchain.outputs.pawncc }}" \
             -i"${{ steps.toolchain.outputs.include_dir }}" \
             gamemodes/ls_roleplay.pwn \
