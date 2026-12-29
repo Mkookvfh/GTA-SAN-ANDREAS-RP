@@ -35,6 +35,10 @@ pawncc -i qawno/include gamemodes/ls_roleplay.pwn -o gamemodes/ls_roleplay.amx
 
 The compiled `gamemodes/ls_roleplay.amx` is loaded by open.mp. The GitHub Actions workflow downloads the official Linux server package and attempts the same compile in CI.
 
+## Deploy to a Linux VPS
+
+See [DEPLOYMENT.md](DEPLOYMENT.md) for the VPS setup guide. The guarded startup helper is `scripts/start-linux.sh` (run it with `bash scripts/start-linux.sh` after placing it in the server root). A successful Actions build creates the `ls-roleplay-phase-1` artifact; it does not host the server.
+
 ## Run locally
 
 1. Download and extract the open.mp server package for your operating system.
