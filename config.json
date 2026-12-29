@@ -1,4 +1,27 @@
 {
-    "announce": false,
-    "最大": null
+  "name": "Los Santos Roleplay | open.mp",
+  "language": "English",
+  "announce": false,
+  "max_players": 50,
+  "network": {
+    "port": 7777
+  },
+  "game": {
+    "mode": "Roleplay",
+    "map": "Los Santos",
+    "weather": 10,
+    "gravity": 0.008,
+    "chat_radius": 200.0
+  },
+  "pawn": {
+    "main_scripts": [
+      "ls_roleplay 1"
+    ],
+    "side_scripts": [],
+    "legacy_plugins": []
+  },
+  "rcon": {
+    "enable": false,
+    "password": "local-development-only-change-before-hosting"
+  }
 }
